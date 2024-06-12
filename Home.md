@@ -103,4 +103,4 @@ Our application uses PostgreSQL for data storage. The `cardano-db-sync` componen
 ## Architecture diagram
 
 **Valid as of: 2024-06-06**
-![Architecture diagram](<Architecture diagram.png>)
+![Architecture diagram](https://github.com/IntersectMBO/govtool/assets/24510246/03fee87e-afc6-40b1-8b14-fb0e93e7a3e0)
