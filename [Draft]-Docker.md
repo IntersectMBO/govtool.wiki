@@ -15,3 +15,6 @@ VITE_IS_PROPOSAL_DISCUSSION_FORUM_ENABLED #Feature flag for enabling the PDF Pil
 ```
 All arguments except `NPMRC_TOKEN` are passed directly to the frontend application which is built on top of [vite](https://vitejs.dev/), hence there is a need of prefixing them with a `VITE_` keyword.
 
+[GovTool Backend](https://github.com/IntersectMBO/govtool/blob/develop/govtool/backend/Dockerfile)
+
+[Metadata Validation Service](https://github.com/IntersectMBO/govtool/blob/develop/govtool/metadata-validation/Dockerfile)
