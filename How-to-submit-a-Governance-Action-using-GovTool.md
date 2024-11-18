@@ -31,8 +31,7 @@ interface InfoProps {
 interface TreasuryProps {
   amount: string;
   hash: string;
-  receivingAddress: string;
-  url: string;
+  withdrawals: { receivingAddress: string; amount: string }[];
 }
 
 const createGovernanceActionJsonLD: (
@@ -128,8 +127,7 @@ const { buildTreasuryGovernanceAction } = useCardano();
 const govActionBuilder = await buildTreasuryGovernanceAction({
   hash,
   url,
-  amount,
-  receivingAddress,
+  withdrawals: [{amount, receivingAddress }]
 });
 
 // sign and submit the transaction
