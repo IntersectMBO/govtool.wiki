@@ -127,7 +127,7 @@ const { buildTreasuryGovernanceAction } = useCardano();
 const govActionBuilder = await buildTreasuryGovernanceAction({
   hash,
   url,
-  withdrawals: [{amount, receivingAddress }]
+  withdrawals: [{ amount, receivingAddress }]
 });
 
 // sign and submit the transaction
