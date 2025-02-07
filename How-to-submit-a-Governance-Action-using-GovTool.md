@@ -91,11 +91,11 @@ type HardForkInitiationProps = {
 } & VotingAnchor;
 
 type NewConstitutionProps = {
-  prevGovernanceActionHash: string;
-  prevGovernanceActionIndex: number;
+  prevGovernanceActionHash?: string;
+  prevGovernanceActionIndex?: number;
   constitutionUrl: string;
   constitutionHash: string;
-  scriptHash: string;
+  scriptHash?: string;
 } & VotingAnchor;
 
 type UpdateCommitteeProps = {
