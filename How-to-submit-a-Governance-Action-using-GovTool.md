@@ -1,3 +1,5 @@
+# How to submit a Governance Action using GovTool
+
 ## Prerequisites
 
 - Follow the steps of setting up the [GovTool Frontend](../govtool/frontend/README.md).
@@ -13,7 +15,15 @@ For creating the Governance Action, you need to consume 2 utility methods provid
 ### Types
 
 ```typescript
-import { VotingProposalBuilder } from "@emurgo/cardano-serialization-lib-nodejs";
+import {
+  VotingProposalBuilder,
+  Costmdls,
+  DrepVotingThresholds,
+  ExUnitPrices,
+  UnitInterval,
+  ExUnits,
+  PoolVotingThresholds,
+} from "@emurgo/cardano-serialization-lib-nodejs";
 
 interface GovernanceAction {
   title: string;
@@ -23,16 +33,88 @@ interface GovernanceAction {
   references: [{ label: string; uri: string }];
 }
 
-interface InfoProps {
-  hash: string;
+type VotingAnchor = {
   url: string;
+  hash: string;
 }
 
-interface TreasuryProps {
-  amount: string;
-  hash: string;
+type InfoProps = VotingAnchor;
+
+type TreasuryProps {
   withdrawals: { receivingAddress: string; amount: string }[];
-}
+} & VotingAnchor;
+
+type ProtocolParamsUpdate = {
+  adaPerUtxo: string;
+  collateralPercentage: number;
+  committeeTermLimit: number;
+  costModels: Costmdls;
+  drepDeposit: string;
+  drepInactivityPeriod: number;
+  drepVotingThresholds: DrepVotingThresholds;
+  executionCosts: ExUnitPrices;
+  expansionRate: UnitInterval;
+  governanceActionDeposit: string;
+  governanceActionValidityPeriod: number;
+  keyDeposit: string;
+  maxBlockBodySize: number;
+  maxBlockExUnits: ExUnits;
+  maxBlockHeaderSize: number;
+  maxCollateralInputs: number;
+  maxEpoch: number;
+  maxTxExUnits: ExUnits;
+  maxTxSize: number;
+  maxValueSize: number;
+  minCommitteeSize: number;
+  minPoolCost: string;
+  minFeeA: string;
+  minFeeB: string;
+  nOpt: number;
+  poolDeposit: string;
+  poolPledgeInfluence: UnitInterval;
+  poolVotingThresholds: PoolVotingThresholds;
+  refScriptCoinsPerByte: UnitInterval;
+  treasuryGrowthRate: UnitInterval;
+};
+
+type ProtocolParameterChangeProps {
+  prevGovernanceActionHash: string;
+  prevGovernanceActionIndex: number;
+  protocolParamsUpdate: Partial<ProtocolParamsUpdate>;
+} & VotingAnchor;
+
+type HardForkInitiationProps = {
+  prevGovernanceActionHash: string;
+  prevGovernanceActionIndex: number;
+  major: number;
+  minor: number;
+} & VotingAnchor;
+
+type NewConstitutionProps = {
+  prevGovernanceActionHash: string;
+  prevGovernanceActionIndex: number;
+  constitutionUrl: string;
+  constitutionHash: string;
+  scriptHash: string;
+} & VotingAnchor;
+
+type UpdateCommitteeProps = {
+  prevGovernanceActionHash?: string;
+  prevGovernanceActionIndex?: number;
+  quorumThreshold: QuorumThreshold;
+  newCommittee?: CommitteeToAdd[];
+  removeCommittee?: string[];
+} & VotingAnchor;
+
+type CommitteeToAdd = {
+  expiryEpoch: number;
+  committee: string;
+};
+
+type QuorumThreshold = {
+  numerator: number;
+  denominator: number;
+};
 
 const createGovernanceActionJsonLD: (
   governanceAction: GovernanceAction
@@ -46,6 +128,22 @@ const buildNewInfoGovernanceAction: (
 
 const buildTreasuryGovernanceAction: (
   treasuryProps: TreasuryProps
+) => Promise<VotingProposalBuilder | undefined>;
+
+const buildProtocolParameterChangeGovernanceAction: (
+  protocolParameterChangeProps: ProtocolParameterChangeProps
+) => Promise<VotingProposalBuilder | undefined>;
+
+const buildHardForkInitiationGovernanceAction: (
+  hardForkInitiationProps: HardForkInitiationProps
+) => Promise<VotingProposalBuilder | undefined>;
+
+const buildNewConstitutionGovernanceAction: (
+  newConstitutionProps: NewConstitutionProps
+) => Promise<VotingProposalBuilder | undefined>;
+
+const buildUpdateCommitteeGovernanceAction: (
+  updateCommitteeProps: UpdateCommitteeProps
 ) => Promise<VotingProposalBuilder | undefined>;
 
 const buildSignSubmitConwayCertTx: (params: {
@@ -108,26 +206,66 @@ Example:
 
 ```typescript
 // When used within a CardanoProvider
-const { buildSignSubmitConwayCertTx, buildNewInfoGovernanceAction } =
-  useCardano();
+const {
+  buildSignSubmitConwayCertTx,
+  buildNewInfoGovernanceAction,
+  buildProtocolParameterChangeGovernanceAction,
+  buildHardForkInitiationGovernanceAction,
+  buildTreasuryGovernanceAction,
+  buildNewConstitutionGovernanceAction,
+  buildUpdateCommitteeGovernanceAction,
+  buildNoConfidenceGovernanceAction,
+} = useCardano();
 
-// hash of the generated Governance Action metadata, url of the metadata
-const govActionBuilder = await buildNewInfoGovernanceAction({ hash, url });
+// Info Governance Action
+let govActionBuilder = await buildNewInfoGovernanceAction({ hash, url });
 
-// sign and submit the transaction
-await buildSignSubmitConwayCertTx({
-  govActionBuilder,
-  type: "createGovAction",
-});
+// And for the other type of governance actions:
 
-// or if you want to use the Treasury Governance Action
-const { buildTreasuryGovernanceAction } = useCardano();
+govActionBuilder = await buildNoConfidenceGovernanceAction({ hash, url });
 
 // hash of the generated Governance Action metadata, url of the metadata, amount of the transaction, receiving address is the stake key address
-const govActionBuilder = await buildTreasuryGovernanceAction({
+govActionBuilder = await buildTreasuryGovernanceAction({
   hash,
   url,
-  withdrawals: [{ amount, receivingAddress }]
+  withdrawals: [{ amount, receivingAddress }],
+});
+
+// hash of the previous Governance Action, index of the previous Governance Action, url of the metadata, hash of the metadata, and the updated protocol parameters
+govActionBuilder = await buildProtocolParameterChangeGovernanceAction({
+  prevGovernanceActionHash,
+  prevGovernanceActionIndex,
+  url,
+  hash,
+  protocolParamsUpdate,
+});
+
+// hash of the previous Governance Action, index of the previous Governance Action, url of the metadata, hash of the metadata, and the major and minor numbers of the hard fork initiation
+govActionBuilder = await buildHardForkInitiationGovernanceAction({
+  prevGovernanceActionHash,
+  prevGovernanceActionIndex,
+  url,
+  hash,
+  major,
+  minor,
+});
+
+// hash of the previous Governance Action, index of the previous Governance Action, url of the metadata, hash of the metadata, and the constitution script hash
+govActionBuilder = await buildNewConstitutionGovernanceAction({
+  prevGovernanceActionHash,
+  prevGovernanceActionIndex,
+  constitutionUrl,
+  constitutionHash,
+  scriptHash,
+});
+
+// hash of the previous Governance Action, index of the previous Governance Action, url of the metadata, hash of the metadata, and the quorum threshold and the new committee members
+govActionBuilder = await buildUpdateCommitteeGovernanceAction({
+  prevGovernanceActionHash,
+  prevGovernanceActionIndex,
+  quorumThreshold,
+  newCommittee,
+  removeCommittee,
 });
 
 // sign and submit the transaction
@@ -140,3 +278,46 @@ await buildSignSubmitConwayCertTx({
 ### Step 6: Verify the Governance Action
 
 `buildSignSubmitConwayCertTx` logs the transaction CBOR making it able to be tracked on the transactions tools such as cexplorer.
+
+## Additional steps for using the GovTool metadata validation on the imported Pillar component
+
+```tsx
+enum MetadataValidationStatus {
+  URL_NOT_FOUND = "URL_NOT_FOUND",
+  INVALID_JSONLD = "INVALID_JSONLD",
+  INVALID_HASH = "INVALID_HASH",
+  INCORRECT_FORMAT = "INCORRECT_FORMAT",
+}
+// Using the props passed to the component
+type Props = {
+  validateMetadata: ({
+    url,
+    hash,
+    standard,
+  }: {
+    url: string;
+    hash: string;
+    standard: "CIP108";
+  }) => Promise<{
+    metadata?: any;
+    status?: MetadataValidationStatus;
+    valid: boolean;
+  }>;
+};
+
+import React, { Suspense } from "react";
+
+const SomeImportedPillar: React.FC<Props> = React.lazy(
+  () => import("path/to/SomeImportedPillar")
+);
+
+const SomeWrapperComponent = () => {
+  const { validateMetadata } = useValidateMutation();
+
+  return (
+    <Suspense fallback={<div>I am lazy loading...</div>}>
+      <SomeImportedPillar validateMetadata={validateMetadata} />
+    </Suspense>
+  );
+};
+```
