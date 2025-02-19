@@ -68,6 +68,7 @@ GovTool has experienced performance issues primarily due to complex SQL queries,
 - Further refine window function usage.
 - Refine existing SQL queries against known bottlenecks to further optimize performance.
 - Refine indexes and locks of databases to find reasons and understand the logic behind some of the most complex tables.
+- Improve utilization of server side compression
 
 ## Conclusion
 GovTool has historically suffered from slow load times, primarily due to inefficient SQL queries and frontend validation overhead. By optimizing queries, refining indexing strategies, and reworking validation mechanisms, we aim to improve the platform’s responsiveness significantly. Continued monitoring and incremental optimizations will further enhance performance and scalability.
