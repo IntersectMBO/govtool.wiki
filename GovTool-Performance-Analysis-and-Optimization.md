@@ -56,11 +56,6 @@ GovTool has experienced performance issues primarily due to complex SQL queries,
    - **Potential Solution:** Implementing WebSockets or a job queue to minimize unnecessary re-execution.
 
 ## Future Optimizations
-### Query and Indexing Improvements
-- Further, refine window function usage.
-- Explore compression techniques for large datasets.
-- Optimize indexing strategies for high-frequency queries.
-
 ### Improved Testing Strategy
 - Establish query performance benchmarks before and after optimizations.
 - Use real-time profiling tools to detect slow queries dynamically.
